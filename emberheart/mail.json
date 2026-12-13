@@ -1,3 +1,10 @@
 {
-  "letters": []
+  "letters": [
+    {
+      "id": "grand-launch",
+      "title": "Grand Launch Gift",
+      "text": "EmberHeart is open to everyone. Thank you for being here at the very start, Keeper. Here is something for the road ahead.",
+      "gifts": { "gold": 2000, "embers": 200, "tickets": 5, "energy": 10 }
+    }
+  ]
 }
