@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Head-tracked 3D window</title>
+<meta name="claude:search" content="A head-tracked 3D window, also known as head-coupled perspective or a fish-tank VR illusion. The camera follows your face and redraws a true-to-scale room behind the screen, so objects look real as you move. You can drag to look around without a camera, switch between a measured room and open space, and load your own .glb 3D model. It looks like a pale gridded scale-model box holding a blue gem, a red ball, a yellow ring and a striped surveying rod.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{/* Plan: a measured scale-model box. Plaster walls with a centimetre grid, primary-colour solids, instrument-style controls with mono readouts. Layout: full-bleed stage, slim top bar, action dock at the bottom, one settings sheet. */
+--wall:#e4e6e2;--grid:#b7bdb9;--grid-strong:#7f8a87;--ink:#182026;--muted:#56626a;--panel:rgba(249,250,248,.92);--edge:rgba(24,32,38,.16);--accent:#2447d6;--on-accent:#ffffff;--red:#dc3a2a;--yellow:#efb11d;--white:#f3f3ef;--ok:#1c8f4e;--warn:#b77a06;--bad:#c23522;--shade:rgba(20,28,34,.14);--sky:#ffffff;--ground:#c9cdc8;--void:#dfe2de;--hemi:.62;--spot:.56;--env:.8;
+--sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--wall:#262d34;--grid:#3e4953;--grid-strong:#6d7a86;--ink:#e8ecef;--muted:#9ba7b0;--panel:rgba(21,26,31,.92);--edge:rgba(232,236,239,.2);--accent:#5d7dff;--on-accent:#0b1020;--red:#ff5c47;--yellow:#ffc53d;--white:#d9dcd8;--ok:#44cf80;--warn:#f0b63a;--bad:#ff6a57;--shade:rgba(0,0,0,.36);--sky:#aab6c2;--ground:#1b2026;--void:#14181c;--hemi:.56;--spot:1;--env:.4}}
+:root[data-theme="dark"]{color-scheme:dark;--wall:#262d34;--grid:#3e4953;--grid-strong:#6d7a86;--ink:#e8ecef;--muted:#9ba7b0;--panel:rgba(21,26,31,.92);--edge:rgba(232,236,239,.2);--accent:#5d7dff;--on-accent:#0b1020;--red:#ff5c47;--yellow:#ffc53d;--white:#d9dcd8;--ok:#44cf80;--warn:#f0b63a;--bad:#ff6a57;--shade:rgba(0,0,0,.36);--sky:#aab6c2;--ground:#1b2026;--void:#14181c;--hemi:.56;--spot:1;--env:.4}
+html,body{height:100%;margin:0}
+body{background:var(--wall);color:var(--ink);font:400 14px/1.45 var(--sans);overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,output{font:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn{height:38px;padding:0 14px;border-radius:6px;border:1px solid var(--edge);background:var(--panel);cursor:pointer;font-weight:500;white-space:nowrap;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.btn.primary{background:var(--accent);color:var(--on-accent);border-color:transparent}
+.btn.sm{height:32px;padding:0 10px;font-size:13px}
+.btn[disabled]{opacity:.5;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#stage{position:fixed;inset:0;background:var(--wall);touch-action:none;cursor:crosshair}
+#view{display:block;width:100%;height:100%;touch-action:none}
+#nogl{position:absolute;inset:0;margin:auto;height:max-content;max-width:40ch;padding:0 16px;text-align:center;color:var(--muted)}
+#stage.drop::after{content:"Drop the .glb file to place it in the room";position:absolute;inset:12px;display:grid;place-items:center;border:2px dashed var(--accent);border-radius:10px;font-weight:500;background:var(--panel)}
+</style>
+<main id="stage">
+  <canvas id="view" aria-label="A 3D room drawn from your point of view"></canvas>
+  <p id="nogl" hidden>This device could not start 3D graphics (WebGL). Try another browser, or switch on hardware acceleration and reload.</p>
+</main>
+
+<style>
+#bar{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:12px 16px;pointer-events:none;transition:opacity .4s}
+#bar>*{pointer-events:auto}
+.brand{display:flex;align-items:center;gap:9px;height:38px;padding:0 12px 0 10px;margin-right:auto;border-radius:6px;border:1px solid var(--edge);background:var(--panel);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.brand h1{margin:0;font:600 14px/1 var(--sans);letter-spacing:.01em;white-space:nowrap}
+.mark{position:relative;width:16px;height:16px;border:1.5px solid var(--ink);border-radius:2px;flex:none}
+.mark::after{content:"";position:absolute;inset:3px;border:1.5px solid var(--accent)}
+.quiet #bar,.quiet #dock{opacity:0}
+.quiet #bar>*,.quiet #dock>*{pointer-events:none}
+</style>
+<header id="bar">
+  <div class="brand"><span class="mark" aria-hidden="true"></span><h1>Window room</h1></div>
+  <button class="btn" id="setBtn" type="button" aria-expanded="false" aria-controls="panel">Settings</button>
+</header>
+
+<style>
+#dock{position:fixed;left:16px;right:16px;bottom:16px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;pointer-events:none;transition:opacity .4s}
+#dock>*{pointer-events:auto}
+#chip{display:inline-flex;align-items:center;gap:8px;margin:0;padding:7px 11px;max-width:100%;box-sizing:border-box;border-radius:999px;border:1px solid var(--edge);background:var(--panel);font:500 12px/1.3 var(--mono);font-variant-numeric:tabular-nums;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+#chip i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--muted)}
+#chip[data-state="tracking"] i{background:var(--ok)}
+#chip[data-state="busy"] i,#chip[data-state="lost"] i{background:var(--warn)}
+#chip[data-state="busy"] i{animation:pulse .9s ease-in-out infinite alternate}
+#chip[data-state="error"] i{background:var(--bad)}
+@keyframes pulse{from{opacity:.3}to{opacity:1}}
+#note{margin:0;max-width:46ch;padding:8px 11px;border-radius:6px;border:1px solid var(--edge);background:var(--panel);font-size:12.5px;color:var(--muted);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+</style>
+<div id="dock">
+  <p id="note" hidden></p>
+  <p id="chip" role="status" data-state="preview"><i aria-hidden="true"></i><span id="chipText">Preview. Drag to look around.</span></p>
+  <div class="row">
+    <button class="btn primary" id="camBtn" type="button">Start camera</button>
+    <button class="btn" id="modelBtn" type="button">Load 3D model</button>
+  </div>
+</div>
+<input type="file" id="modelFile" accept=".glb,.gltf,model/gltf-binary,model/gltf+json,application/octet-stream" hidden>
+
+<style>
+#panel{position:fixed;top:62px;right:16px;box-sizing:border-box;width:min(320px,calc(100% - 32px));max-height:calc(100% - 78px);overflow-y:auto;display:flex;flex-direction:column;gap:18px;padding:16px;border-radius:10px;border:1px solid var(--edge);background:var(--panel);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#panel h2{margin:0 0 8px;font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.seg button{height:36px;border:0;background:transparent;cursor:pointer;font-weight:500}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--wall)}
+.obj{display:flex;align-items:center;gap:8px}
+.obj span{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:500}
+.ctl{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:0 8px;margin-top:12px}
+.ctl output{font:500 12px/1 var(--mono);font-variant-numeric:tabular-nums;color:var(--muted)}
+.ctl input{grid-column:1/-1;width:100%;height:28px;margin:2px 0 0;accent-color:var(--accent)}
+.ctl small,.fine{grid-column:1/-1;font-size:12px;line-height:1.4;color:var(--muted)}
+.fine{margin:0}
+#panel .row{margin-top:14px}
+#cam{position:fixed;right:16px;bottom:16px;width:132px;height:99px;object-fit:cover;transform:scaleX(-1);border-radius:6px;border:1px solid var(--edge);background:#000}
+#cam.off{width:2px;height:2px;border:0;opacity:.01;pointer-events:none}
+@media (max-width:560px){
+  #panel{top:auto;right:0;left:0;bottom:0;width:auto;max-height:50%;border-radius:12px 12px 0 0;border-width:1px 0 0}
+  .panel-open #dock{display:none}
+  #cam{bottom:auto;top:62px}
+}
+</style>
+<aside id="panel" aria-label="Settings" hidden>
+  <section>
+    <h2>Space</h2>
+    <div class="seg" role="group" aria-label="Space">
+      <button type="button" id="spaceRoom" aria-pressed="true">Room</button>
+      <button type="button" id="spaceOpen" aria-pressed="false">Open space</button>
+    </div>
+  </section>
+  <section>
+    <h2>Object</h2>
+    <div class="obj"><span id="objName">Still life</span><button class="btn sm" id="modelBtn2" type="button">Load .glb</button><button class="btn sm" id="modelRemove" type="button" hidden>Remove</button></div>
+    <div id="modelCtl" hidden>
+      <label class="ctl" for="mSize"><span>Size</span><output id="mSizeOut" for="mSize">100%</output><input type="range" id="mSize" min="30" max="300" step="1" value="100"></label>
+      <label class="ctl" for="mTurn"><span>Turn</span><output id="mTurnOut" for="mTurn">0&deg;</output><input type="range" id="mTurn" min="0" max="360" step="1" value="0"></label>
+      <label class="ctl" for="mDepth"><span>Depth</span><output id="mDepthOut" for="mDepth"></output><input type="range" id="mDepth" min="0" max="100" step="1" value="40"><small>Slide right to pull it out through the screen.</small></label>
+      <label class="ctl" for="mLift"><span>Lift</span><output id="mLiftOut" for="mLift"></output><input type="range" id="mLift" min="0" max="100" step="1" value="0"></label>
+    </div>
+  </section>
+  <section>
+    <h2>Calibration</h2>
+    <label class="ctl" for="winW" style="margin-top:0"><span>Window width</span><output id="winWOut" for="winW"></output><input type="range" id="winW" min="4" max="140" step="0.1" value="30"><small>Measure this picture with a ruler. It sets the true scale.</small></label>
+    <label class="ctl" for="distK"><span>Distance correction</span><output id="distKOut" for="distK">100%</output><input type="range" id="distK" min="60" max="170" step="1" value="100"><small id="distRead">Start the camera, then nudge this until the reading matches your real distance.</small></label>
+    <label class="ctl" for="smooth"><span>Smoothing</span><output id="smoothOut" for="smooth"></output><input type="range" id="smooth" min="0" max="100" step="1" value="50"></label>
+    <div class="row">
+      <button class="btn sm" id="recenter" type="button" disabled>Recenter on me</button>
+      <button class="btn sm" id="camView" type="button" disabled>Show camera view</button>
+      <button class="btn sm" id="fsBtn" type="button">Fullscreen</button>
+    </div>
+  </section>
+  <p class="fine">Camera frames are analysed on this device. Nothing is recorded or uploaded.</p>
+  <claude-share></claude-share>
+</aside>
+<video id="cam" class="off" playsinline muted></video>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = (id) => document.getElementById(id);
+const stage = $('stage'), canvas = $('view'), video = $('cam'), panel = $('panel');
+const chipEl = $('chip'), chipText = $('chipText'), note = $('note'), camBtn = $('camBtn');
+if (typeof THREE === 'undefined') { $('nogl').textContent = 'The 3D library did not load. Check your connection and reload.'; $('nogl').hidden = false; return; }
+
+const TASKS = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+const FACE_MODEL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+const CDN3 = 'https://cdn.jsdelivr.net/npm/three@0.128.0/';
+const MONO = '"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace';
+const IPD_CM = 6.3;                         // average distance between adult eyes
+
+const hook = window.__wrTest || null;       // lets an automated check step frames by hand
+const coarse = matchMedia('(pointer: coarse)').matches;
+const phoneLike = coarse && Math.min(screen.width, screen.height) < 600;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FOV_LONG = (phoneLike ? 70 : 62) * Math.PI / 180;   // assumed lens angle along the long side of the frame
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('wr.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('wr.' + k, JSON.stringify(v)); } catch (e) {} }
+};
+const idb = {
+  open() { return new Promise((res, rej) => { const r = indexedDB.open('window-room', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); },
+  async run(mode, fn) { try { const db = await this.open(); const out = await new Promise((res, rej) => { const tx = db.transaction('kv', mode); const rq = fn(tx.objectStore('kv')); tx.oncomplete = () => res(rq && rq.result); tx.onerror = tx.onabort = () => rej(tx.error); }); db.close(); return out; } catch (e) { return null; } },
+  put(k, v) { return this.run('readwrite', (s) => s.put(v, k)); },
+  get(k) { return this.run('readonly', (s) => s.get(k)); },
+  del(k) { return this.run('readwrite', (s) => s.delete(k)); }
+};
+
+/* ---------- state ---------- */
+const S = {
+  space: store.get('space', 'room'),
+  cmPerPx: store.get('cmPerPx', coarse ? (phoneLike ? 0.0172 : 0.02) : 0.0235),
+  distScale: store.get('distScale', 1),
+  smooth: store.get('smooth', 50),
+  mode: 'preview',                          // preview | starting | tracking
+  rest: phoneLike ? 32 : coarse ? 45 : 58   // usual viewing distance in cm
+};
+const savedM = store.get('model', {});
+const M = { size: savedM.size || 1, turn: savedM.turn || 0, depth: savedM.depth === undefined ? 0.4 : savedM.depth, lift: Object.assign({ room: 0, space: 0.5 }, savedM.lift) };
+const dims = {};
+const head = { x: 0, y: 0, z: S.rest }, goal = { x: 0, y: 0, z: S.rest }, raw = { x: 0, y: 0, z: S.rest }, bias = { x: 0, y: 0 };
+let forced = null, pal = null;
+
+/* ---------- renderer and scene ---------- */
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
+catch (e) { $('nogl').hidden = false; return; }
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const maxAniso = renderer.capabilities.getMaxAnisotropy();
+const TEX_MAX = phoneLike ? 1024 : 1536;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera();
+const roomG = new THREE.Group(), spaceG = new THREE.Group(), modelPivot = new THREE.Group(), modelFit = new THREE.Group();
+modelPivot.add(modelFit); modelPivot.visible = false;
+scene.add(roomG, spaceG, modelPivot);
+let stillG = null, gem = null, hero = null, dustMat = null, floaters = [];
+
+const col = (css) => new THREE.Color(css).convertSRGBToLinear();
+const std = (css, o) => new THREE.MeshStandardMaterial(Object.assign({ color: col(css), roughness: 0.55, metalness: 0 }, o));
+function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+function readPalette() {
+  const cs = getComputedStyle(document.documentElement), v = (n) => cs.getPropertyValue(n).trim();
+  return { wall: v('--wall'), grid: v('--grid'), gridStrong: v('--grid-strong'), ink: v('--ink'), blue: v('--accent'), red: v('--red'), yellow: v('--yellow'), white: v('--white'), shade: v('--shade'), sky: v('--sky'), ground: v('--ground'), bg: v('--void'), hemi: parseFloat(v('--hemi')) || 0.6, spot: parseFloat(v('--spot')) || 0.6, env: parseFloat(v('--env')) || 0.6 };
+}
+
+function measure() {
+  const r = stage.getBoundingClientRect();
+  const pxW = Math.max(60, r.width), pxH = Math.max(60, r.height);
+  const W = pxW * S.cmPerPx, H = pxH * S.cmPerPx, m = Math.min(W, H);
+  const step = m < 12 ? [1, 5] : m < 34 ? [2, 10] : [5, 10];
+  Object.assign(dims, { pxW, pxH, W, H, s: m / 2, minor: step[0], major: step[1], left: r.left, top: r.top,
+    D: Math.max(step[0] * 3, Math.round(1.6 * m / step[0]) * step[0]) });   // room depth lands on a grid line
+}
+
+/* A wall is a plane with a centimetre grid painted on it. depthAxis says which way "into the room" runs on the canvas. */
+function wallTexture(wCm, hCm, depthAxis, extra) {
+  const { minor, major } = dims;
+  const ppc = Math.min(72, TEX_MAX / Math.max(wCm, hCm));
+  const cw = Math.max(4, Math.round(wCm * ppc)), ch = Math.max(4, Math.round(hCm * ppc));
+  const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+  const g = c.getContext('2d');
+  g.fillStyle = pal.wall; g.fillRect(0, 0, cw, ch);
+  const isMajor = (v) => Math.abs(v / major - Math.round(v / major)) < 1e-6;
+  const line = (x0, y0, x1, y1, strong) => {
+    g.strokeStyle = strong ? pal.gridStrong : pal.grid; g.globalAlpha = strong ? 0.85 : 0.7;
+    g.lineWidth = strong ? Math.max(1.6, ppc * 0.045) : Math.max(1, ppc * 0.024);
+    g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+  };
+  const centred = (lenCm, vertical) => {
+    for (let v = 0; v <= lenCm / 2 + 1e-6; v += minor) for (const sg of (v === 0 ? [1] : [1, -1])) {
+      const p = (lenCm / 2 + sg * v) * ppc;
+      if (vertical) line(p, 0, p, ch, isMajor(v)); else line(0, p, cw, p, isMajor(v));
+    }
+  };
+  const alongY = depthAxis && depthAxis[0] === 'y';
+  if (depthAxis) {
+    const len = alongY ? hCm : wCm;
+    for (let d = 0; d <= len + 1e-6; d += minor) {
+      const p = (depthAxis[1] === '+' ? d : len - d) * ppc;
+      if (alongY) line(0, p, cw, p, isMajor(d)); else line(p, 0, p, ch, isMajor(d));
+    }
+    centred(alongY ? wCm : hCm, alongY);
+  } else { centred(wCm, true); centred(hCm, false); }
+  g.globalAlpha = 1;
+  if (extra) extra(g, ppc, cw, ch);
+  const e = Math.min(cw, ch) * 0.24;
+  const open = depthAxis ? ({ 'y-': 'bottom', 'y+': 'top', 'x+': 'left', 'x-': 'right' })[depthAxis] : null;
+  const shade = (x0, y0, x1, y1, x, y, w, h) => { const gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, pal.shade); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x, y, w, h); };
+  if (open !== 'top') shade(0, 0, 0, e, 0, 0, cw, e);
+  if (open !== 'bottom') shade(0, ch, 0, ch - e, 0, ch - e, cw, e);
+  if (open !== 'left') shade(0, 0, e, 0, 0, 0, e, ch);
+  if (open !== 'right') shade(cw, 0, cw - e, 0, cw - e, 0, e, ch);
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = maxAniso; return t;
+}
+
+function buildRoom() {
+  const { W, H, s, D, minor, major } = dims, hw = W / 2, hh = H / 2, y0 = -hh;
+  const wall = (w, h, axis, extra) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: wallTexture(w, h, axis, extra), roughness: 1, metalness: 0 })); m.receiveShadow = true; roomG.add(m); return m; };
+  const labelPx = (ppc) => minor * 0.5 * ppc;
+  const floor = wall(W, D, 'y-', (g, ppc) => {            // depth marks in real centimetres
+    g.font = '500 ' + labelPx(ppc) + 'px ' + MONO; g.fillStyle = pal.gridStrong;
+    for (let d = major; d < D - 1e-6; d += major) g.fillText(d + ' cm', minor * 0.3 * ppc, (D - d) * ppc - labelPx(ppc) * 0.35);
+  });
+  floor.rotation.x = -Math.PI / 2; floor.position.set(0, y0, -D / 2);
+  const ceil = wall(W, D, 'y+'); ceil.rotation.x = Math.PI / 2; ceil.position.set(0, hh, -D / 2);
+  const left = wall(D, H, 'x+'); left.rotation.y = Math.PI / 2; left.position.set(-hw, 0, -D / 2);
+  const right = wall(D, H, 'x-'); right.rotation.y = -Math.PI / 2; right.position.set(hw, 0, -D / 2);
+  const back = wall(W, H, null, (g, ppc) => {
+    g.font = '500 ' + labelPx(ppc) * 0.62 + 'px ' + MONO; g.fillStyle = pal.gridStrong; g.textAlign = 'right';
+    g.fillText('BACK WALL  ' + D + ' cm', (W - minor * 0.3) * ppc, (H - minor * 0.3) * ppc);
+  });
+  back.position.set(0, 0, -D);
+
+  roomG.add(new THREE.HemisphereLight(col(pal.sky), col(pal.ground), pal.hemi));
+  const spot = new THREE.SpotLight(0xffffff, pal.spot, 0, 1.12, 0.55, 0);
+  spot.position.set(0.18 * hw, hh - 0.04 * s, -0.12 * D);
+  spot.target.position.set(-0.08 * hw, y0, -0.6 * D);
+  spot.castShadow = true;
+  spot.shadow.mapSize.set(phoneLike ? 1024 : 2048, phoneLike ? 1024 : 2048);
+  spot.shadow.camera.near = 0.15 * s; spot.shadow.camera.far = 3 * (D + H + W);
+  spot.shadow.bias = -0.0008; spot.shadow.normalBias = 0.012 * s;
+  roomG.add(spot, spot.target);
+
+  stillG = new THREE.Group(); roomG.add(stillG);
+  const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; stillG.add(m); return m; };
+  const px = -0.42 * hw, pz = -0.62 * D, ph = 0.5 * s;
+  add(new THREE.BoxGeometry(0.62 * s, ph, 0.62 * s), std(pal.white, { roughness: 0.85 }), px, y0 + ph / 2, pz);
+  gem = add(new THREE.IcosahedronGeometry(0.3 * s, 0), std(pal.blue, { flatShading: true, roughness: 0.35 }), px, y0 + ph + 0.5 * s, pz);
+  gem.rotation.set(0.3, 0.5, 0.1); gem.userData = { y: gem.position.y, amp: 0.035 * s };
+  add(new THREE.SphereGeometry(0.27 * s, 40, 28), std(pal.red, { roughness: 0.3 }), 0.5 * hw, y0 + 0.27 * s, -0.27 * D);
+  add(new THREE.TorusGeometry(0.3 * s, 0.085 * s, 20, 56), std(pal.yellow, { roughness: 0.45 }), 0.26 * hw, y0 + 0.385 * s, -0.8 * D).rotation.y = -0.6;
+  // a small mobile hanging from the ceiling
+  const thread = std(pal.gridStrong, { roughness: 1 });
+  [[-0.05, -0.38, 0.3, new THREE.SphereGeometry(0.1 * s, 24, 16), pal.white],
+   [0.66, -0.6, 0.44, new THREE.ConeGeometry(0.1 * s, 0.22 * s, 24), pal.ink],
+   [-0.72, -0.24, 0.2, new THREE.BoxGeometry(0.16 * s, 0.16 * s, 0.16 * s), pal.blue]].forEach(([fx, fz, fl, geo, c]) => {
+    const len = fl * H;
+    add(new THREE.CylinderGeometry(0.008 * s, 0.008 * s, len, 6), thread, fx * hw, hh - len / 2, fz * D).castShadow = false;
+    add(geo, std(c), fx * hw, hh - len - 0.08 * s, fz * D).rotation.y = 0.5;
+  });
+  // a surveyor's ranging rod that leans out through the screen; each band is one grid square long
+  const p0 = new THREE.Vector3(0.02 * hw, y0, -0.52 * D), p1 = new THREE.Vector3(0.16 * hw, y0 + 0.95 * s, 0.55 * s);
+  const dir = p1.clone().sub(p0), len = dir.length(); dir.normalize();
+  const sc = document.createElement('canvas'); sc.width = 2; sc.height = 2; const sg = sc.getContext('2d');
+  sg.fillStyle = pal.red; sg.fillRect(0, 0, 2, 1); sg.fillStyle = pal.white; sg.fillRect(0, 1, 2, 1);
+  const st = new THREE.CanvasTexture(sc); st.encoding = THREE.sRGBEncoding; st.magFilter = st.minFilter = THREE.NearestFilter; st.generateMipmaps = false; st.wrapT = THREE.RepeatWrapping; st.repeat.set(1, len / (2 * minor));
+  const rod = add(new THREE.CylinderGeometry(0.035 * s, 0.035 * s, len, 20), new THREE.MeshStandardMaterial({ map: st, roughness: 0.5 }), 0, 0, 0);
+  rod.position.copy(p0).addScaledVector(dir, len / 2); rod.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+  const tip = add(new THREE.ConeGeometry(0.035 * s, 0.12 * s, 20), std(pal.ink), 0, 0, 0);
+  tip.position.copy(p1).addScaledVector(dir, 0.06 * s); tip.quaternion.copy(rod.quaternion);
+}
+
+function buildSpace() {
+  const { W, H, s, D } = dims, rnd = rng(11);
+  floaters = [];
+  spaceG.add(new THREE.HemisphereLight(col(pal.sky), col(pal.ground), pal.hemi + 0.1));
+  const sun = new THREE.DirectionalLight(0xffffff, pal.spot * 0.9); sun.position.set(-0.5, 0.9, 0.8); spaceG.add(sun);
+  hero = new THREE.Mesh(new THREE.IcosahedronGeometry(0.46 * s, 0), std(pal.blue, { flatShading: true, roughness: 0.35 }));
+  hero.position.set(0, 0, -0.42 * D); hero.rotation.set(0.3, 0.5, 0.1); hero.userData = { y: 0, amp: 0.04 * s, f: 0.9, ph: 0 };
+  spaceG.add(hero); floaters.push(hero);
+  const geos = [new THREE.SphereGeometry(1, 24, 16), new THREE.IcosahedronGeometry(1, 0), new THREE.BoxGeometry(1.5, 1.5, 1.5), new THREE.TorusGeometry(0.9, 0.3, 12, 32), new THREE.OctahedronGeometry(1.1, 0)];
+  const mats = [std(pal.red, { roughness: 0.35 }), std(pal.yellow, { roughness: 0.45 }), std(pal.white, { roughness: 0.85 }), std(pal.ink, { roughness: 0.6 }), std(pal.blue, { roughness: 0.4, flatShading: true })];
+  for (let i = 0; i < 46; i++) {
+    const front = i < 3;                                  // three small ones float in front of the screen
+    const z = front ? s * lerp(0.2, 0.6, rnd()) : -D * (0.12 + 3.6 * Math.pow(rnd(), 1.25));
+    const spread = 1 + Math.max(0, -z) / (1.3 * D);      // widen with depth so the far field stays full
+    let x = (rnd() * 2 - 1) * (W / 2) * (front ? 0.55 : 1.05) * spread;
+    const y = (rnd() * 2 - 1) * (H / 2) * (front ? 0.5 : 1.05) * spread;
+    if (z > -0.9 * D && Math.hypot(x, y) < 0.85 * s) x += (x < 0 ? -1 : 1) * 0.85 * s;   // keep the centre clear
+    const m = new THREE.Mesh(geos[i % geos.length], mats[(i * 7 + 3) % mats.length]);
+    m.scale.setScalar(s * (front ? lerp(0.05, 0.08, rnd()) : lerp(0.07, 0.2, rnd())));
+    m.position.set(x, y, z); m.rotation.set(rnd() * 6.28, rnd() * 6.28, rnd() * 6.28);
+    m.userData = { y, amp: s * lerp(0.01, 0.04, rnd()), f: lerp(0.5, 1.2, rnd()), ph: rnd() * 6.28 };
+    spaceG.add(m); floaters.push(m);
+  }
+  const P = 420, pos = new Float32Array(P * 3);
+  for (let i = 0; i < P; i++) {
+    const z = -D * (0.05 + 4.2 * rnd()), spread = 1 + -z / (1.3 * D);
+    pos[i * 3] = (rnd() * 2 - 1) * (W / 2) * 1.2 * spread; pos[i * 3 + 1] = (rnd() * 2 - 1) * (H / 2) * 1.2 * spread; pos[i * 3 + 2] = z;
+  }
+  const dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const dc = document.createElement('canvas'); dc.width = dc.height = 32; const dx = dc.getContext('2d');
+  dx.fillStyle = '#fff'; dx.beginPath(); dx.arc(16, 16, 14, 0, 6.2832); dx.fill();
+  dustMat = new THREE.PointsMaterial({ color: col(pal.gridStrong), map: new THREE.CanvasTexture(dc), alphaTest: 0.4, size: 1, sizeAttenuation: true, transparent: true, opacity: 0.85 });
+  dustMat.userData.cm = 0.03 * s;
+  spaceG.add(new THREE.Points(dg, dustMat));
+}
+
+function disposeGroup(g) {
+  g.traverse((o) => {
+    if (o.geometry) o.geometry.dispose();
+    (Array.isArray(o.material) ? o.material : o.material ? [o.material] : []).forEach((m) => { if (m.map) m.map.dispose(); m.dispose(); });
+  });
+  g.clear();
+}
+
+function applySpace() {
+  const room = S.space === 'room';
+  roomG.visible = room; spaceG.visible = !room;
+  scene.fog = room ? null : new THREE.Fog(col(pal.bg), dims.D, dims.D * 4.6);
+  scene.background = new THREE.Color(room ? pal.wall : pal.bg);
+  if (stillG) stillG.visible = !model;
+  if (hero) hero.visible = !model;
+  modelPivot.visible = !!model;
+  $('spaceRoom').setAttribute('aria-pressed', String(room));
+  $('spaceOpen').setAttribute('aria-pressed', String(!room));
+}
+
+function rebuild() {
+  measure();
+  pal = readPalette();
+  disposeGroup(roomG); disposeGroup(spaceG);
+  buildRoom(); buildSpace();
+  renderer.setSize(dims.pxW, dims.pxH, false);
+  styleModel(); placeModel(); applySpace(); syncUI();
+}
+let rebuildTimer = 0;
+const scheduleRebuild = (ms) => { clearTimeout(rebuildTimer); rebuildTimer = setTimeout(rebuild, ms === undefined ? 140 : ms); };
+
+/* ---------- the window: an off-axis frustum from the eye through the screen rectangle ---------- */
+function applyCamera() {
+  const { W, H, D } = dims, near = 0.5, far = Math.max(2000, D * 14);
+  const ez = Math.max(6, head.z), k = near / ez;
+  camera.position.set(head.x, head.y, ez);
+  camera.quaternion.set(0, 0, 0, 1);
+  camera.updateMatrixWorld(true);
+  camera.projectionMatrix.makePerspective((-W / 2 - head.x) * k, (W / 2 - head.x) * k, (H / 2 - head.y) * k, (-H / 2 - head.y) * k, near, far);
+  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+  if (dustMat) dustMat.size = dustMat.userData.cm * 2 * ez / H;   // keep dust a fixed real size under this projection
+  if (scene.fog) { scene.fog.near = ez + 0.6 * D; scene.fog.far = ez + 5 * D; }   // haze starts behind the screen, not at the eye
+}
+
+/* ---------- custom 3D model ---------- */
+let model = null, envTex = null, draco = null, libsP = null;
+function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('load')); document.head.appendChild(s); }); }
+function ensureModelLibs() {
+  if (!libsP) libsP = loadScript(CDN3 + 'examples/js/loaders/GLTFLoader.js')
+    .then(() => Promise.all([loadScript(CDN3 + 'examples/js/loaders/DRACOLoader.js').catch(() => {}), loadScript(CDN3 + 'examples/js/libs/meshopt_decoder.js').catch(() => {})]))
+    .catch((e) => { libsP = null; throw e; });
+  return libsP;
+}
+function makeEnv() {                                      // a plain studio for reflections on shiny materials
+  const es = new THREE.Scene();
+  es.add(new THREE.Mesh(new THREE.BoxGeometry(10, 10, 10), new THREE.MeshBasicMaterial({ color: 0x8a9096, side: THREE.BackSide })));
+  [[0, 4.9, 0, 6, 6, 0xffffff], [-4.9, 1, 2, 4, 5, 0xdde5ee], [4.9, 0, -1, 3, 4, 0xfff0da], [0, 0, 4.9, 5, 3, 0xeeeeee]].forEach(([x, y, z, w, h, c]) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); es.add(m);
+  });
+  const pm = new THREE.PMREMGenerator(renderer), tex = pm.fromScene(es, 0.03).texture; pm.dispose(); return tex;
+}
+function fileInfo(buf) {                                  // read the glTF header without loading the model
+  try {
+    const dv = new DataView(buf);
+    if (dv.getUint32(0, true) === 0x46546C67) return JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, dv.getUint32(12, true))));
+    return JSON.parse(new TextDecoder().decode(new Uint8Array(buf)));
+  } catch (e) { return null; }
+}
+async function loadModelBuffer(buf, name, keep) {
+  chip('busy', 'Loading ' + name + '…', 0);
+  try {
+    const info = fileInfo(buf), used = (info && info.extensionsUsed) || [];
+    if (!info) throw new Error('That file is not a 3D model this page can read. Use a .glb file.');
+    if ((info.buffers || []).concat(info.images || []).some((b) => b.uri && b.uri.indexOf('data:') !== 0)) throw new Error('This .gltf file points to other files. Export the model as one .glb file.');
+    if (used.indexOf('KHR_texture_basisu') >= 0) throw new Error('This model uses KTX2 textures, which are not supported. Export it with PNG or JPEG textures.');
+    try { await ensureModelLibs(); } catch (e) { throw new Error('The model loader could not be downloaded. Check your connection and try again.'); }
+    const gltf = await new Promise((res, rej) => {
+      const loader = new THREE.GLTFLoader();
+      if (THREE.DRACOLoader) { draco = draco || new THREE.DRACOLoader().setDecoderPath(CDN3 + 'examples/js/libs/draco/gltf/'); loader.setDRACOLoader(draco); }
+      if (window.MeshoptDecoder) loader.setMeshoptDecoder(window.MeshoptDecoder);
+      const cib = window.createImageBitmap;                // decode textures through <img>, which works in every host page
+      try { window.createImageBitmap = undefined; loader.parse(buf, '', res, rej); } finally { window.createImageBitmap = cib; }
+    }).catch(() => { throw new Error(used.indexOf('KHR_draco_mesh_compression') >= 0 ? 'This model uses Draco compression, which could not load here. Export it without compression.' : 'That file could not be read as a 3D model. Use a .glb file.'); });
+    setModel(gltf, name);
+    if (keep && buf.byteLength < 40e6) idb.put('model', { name, buf });
+    chipHold = 0; refreshChip();
+  } catch (e) { chip('error', e.message || 'That model could not be loaded.', 9000); }
+}
+function clearModel() {
+  if (!model) return;
+  modelFit.remove(model.root);
+  model.root.traverse((o) => {
+    if (o.geometry) o.geometry.dispose();
+    (Array.isArray(o.material) ? o.material : o.material ? [o.material] : []).forEach((m) => { for (const k in m) if (m[k] && m[k].isTexture && m[k] !== envTex) m[k].dispose(); m.dispose(); });
+  });
+  model = null;
+}
+function setModel(gltf, name) {
+  const root = gltf.scene || (gltf.scenes && gltf.scenes[0]);
+  if (!root) throw new Error('That file has no 3D scene in it.');
+  root.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(root);
+  if (box.isEmpty()) throw new Error('That file has no visible shapes in it.');
+  clearModel();
+  let mixer = null;
+  if (gltf.animations && gltf.animations.length) { mixer = new THREE.AnimationMixer(root); mixer.clipAction(gltf.animations[0]).play(); }
+  root.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; if (o.isSkinnedMesh) o.frustumCulled = false; } });
+  model = { root, name, mixer, size: box.getSize(new THREE.Vector3()), centre: box.getCenter(new THREE.Vector3()), minY: box.min.y };
+  modelFit.add(root);
+  styleModel(); placeModel(); applySpace(); syncUI();
+}
+function styleModel() {
+  if (!model) return;
+  envTex = envTex || makeEnv();
+  model.root.traverse((o) => { if (o.isMesh) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { if (m && m.isMeshStandardMaterial) { m.envMap = envTex; m.envMapIntensity = pal.env; m.needsUpdate = true; } }); });
+}
+function placeModel() {
+  if (!model) return;
+  const { H, s, D } = dims;
+  const k = 1.15 * s / (Math.max(model.size.x, model.size.y, model.size.z) || 1) * M.size;
+  modelFit.scale.setScalar(k);
+  modelFit.position.set(-model.centre.x * k, -model.minY * k, -model.centre.z * k);   // stand it on the pivot, centred
+  const z = lerp(-0.92 * D, 0.9 * s, M.depth);
+  modelPivot.position.set(0, -H / 2 + M.lift[S.space] * Math.max(0, H - model.size.y * k), z);
+  modelPivot.rotation.y = M.turn * Math.PI / 180;
+  $('mDepthOut').textContent = z <= 0 ? Math.round(-z) + ' cm behind' : Math.round(z) + ' cm in front';
+}
+
+/* ---------- head tracking ---------- */
+class OneEuro {                                           // low lag when you move, steady when you hold still
+  constructor(k) { this.k = k; this.x = null; this.dx = 0; this.t = 0; }
+  step(x, t, minCut) {
+    if (this.x === null) { this.x = x; this.t = t; return x; }
+    const dt = Math.max(1e-3, t - this.t); this.t = t;
+    const a = (c) => 1 / (1 + 1 / (2 * Math.PI * c * dt));
+    this.dx += a(1) * ((x - this.x) / dt - this.dx);
+    this.x += a(minCut * this.k + 0.045 * Math.abs(this.dx)) * (x - this.x);
+    return this.x;
+  }
+}
+let fx = new OneEuro(1), fy = new OneEuro(1), fz = new OneEuro(0.45);
+const minCut = () => 3.2 * Math.pow(0.35 / 3.2, S.smooth / 100);
+let stream = null, landmarker = null, vision = null, visionFiles = null, delegate = 'GPU', lastVideoTime = -1, lastFace = 0, trackErrors = 0, lastChipAt = 0;
+const makeTracker = (d) => vision.FaceLandmarker.createFromOptions(visionFiles, { baseOptions: { modelAssetPath: FACE_MODEL, delegate: d }, runningMode: 'VIDEO', numFaces: 1 });
+
+function cameraBlocked() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return true;
+  let framed = false; try { framed = window.self !== window.top; } catch (e) { framed = true; }
+  try { const p = document.featurePolicy || document.permissionsPolicy; if (p && typeof p.allowsFeature === 'function') return !p.allowsFeature('camera'); } catch (e) {}
+  return framed;
+}
+const BLOCKED_TEXT = 'Camera tracking is not available in this view. Open the page at its own https address to use it. Until then, drag to look around.';
+
+function cameraOffset() {                                 // where the lens sits, in cm from the centre of the picture
+  const { W, H } = dims;
+  if (coarse) {
+    const o = screen.orientation, a = (((o && typeof o.angle === 'number' ? o.angle : window.orientation || 0) % 360) + 360) % 360, gap = 0.6;
+    if (a === 90) return { x: -(W / 2 + gap), y: 0 };
+    if (a === 270) return { x: W / 2 + gap, y: 0 };
+    if (a === 180) return { x: 0, y: -(H / 2 + gap) };
+    return { x: 0, y: H / 2 + gap };
+  }
+  let x = (screen.width / 2 - (window.screenX + (window.outerWidth - window.innerWidth) / 2 + dims.left + dims.pxW / 2)) * S.cmPerPx;
+  let y = H / 2 + (window.screenY + (window.outerHeight - window.innerHeight) + dims.top) * S.cmPerPx + 1;
+  if (!isFinite(x) || Math.abs(x) > 60) x = 0;
+  if (!isFinite(y) || y < H / 2 || y > H / 2 + 25) y = H / 2 + 3;
+  return { x, y };
+}
+
+function stopStream() { if (stream) stream.getTracks().forEach((t) => t.stop()); stream = null; video.srcObject = null; }
+function camFail(msg) { stopStream(); S.mode = 'preview'; camBtn.disabled = false; camBtn.textContent = 'Start camera'; camBtn.classList.add('primary'); chip('error', msg, 12000); syncUI(); }
+
+async function startCamera() {
+  if (S.mode !== 'preview') return;
+  S.mode = 'starting'; camBtn.disabled = true; camBtn.textContent = 'Starting…'; chip('busy', 'Asking for the camera…', 0);
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } } });
+  } catch (e) {
+    return camFail(e && (e.name === 'NotAllowedError' || e.name === 'SecurityError') ? 'Camera access was refused. Allow the camera for this page in your browser settings, then press Start camera.'
+      : e && (e.name === 'NotFoundError' || e.name === 'OverconstrainedError') ? 'No camera was found on this device.'
+      : 'The camera could not start. Close other apps that are using it and try again.');
+  }
+  try {
+    video.srcObject = stream; await video.play();
+    if (!landmarker) {
+      chip('busy', 'Loading the face tracker (about 4 MB, first time only)…', 0);
+      vision = vision || await import(TASKS + '/vision_bundle.mjs');
+      visionFiles = visionFiles || await vision.FilesetResolver.forVisionTasks(TASKS + '/wasm');
+      try { landmarker = await makeTracker('GPU'); delegate = 'GPU'; } catch (e) { landmarker = await makeTracker('CPU'); delegate = 'CPU'; }
+    }
+  } catch (e) { return camFail('The face tracker could not be downloaded. Check your connection and press Start camera again.'); }
+  fx = new OneEuro(1); fy = new OneEuro(1); fz = new OneEuro(0.45);
+  lastVideoTime = -1; lastFace = performance.now(); trackErrors = 0; bias.x = bias.y = 0;
+  S.mode = 'tracking'; camBtn.disabled = false; camBtn.textContent = 'Stop camera'; camBtn.classList.remove('primary');
+  chipHold = 0; chip('lost', 'Looking for your face…', 0);
+  note.textContent = 'Move your head and the room holds still. Closing one eye makes the depth stronger.'; note.hidden = false;
+  setTimeout(() => { if (S.mode === 'tracking') note.hidden = true; }, 12000);
+  wake(); syncUI();
+}
+function stopCamera() {
+  stopStream(); S.mode = 'preview'; video.classList.add('off');
+  camBtn.textContent = 'Start camera'; camBtn.classList.add('primary'); note.hidden = true;
+  lastPointer = -1e9; chipHold = 0; refreshChip(); syncUI();
+}
+
+function trackStep(now) {
+  if (!landmarker || video.readyState < 2 || video.currentTime === lastVideoTime) return;
+  lastVideoTime = video.currentTime;
+  let res = null;
+  try { res = landmarker.detectForVideo(video, now); trackErrors = 0; }
+  catch (e) {
+    if (++trackErrors > 3 && delegate === 'GPU') { delegate = 'CPU'; const old = landmarker; landmarker = null; makeTracker('CPU').then((t) => { landmarker = t; try { old.close(); } catch (x) {} }).catch(() => { stopCamera(); chip('error', 'Face tracking is not supported on this device.', 12000); }); }
+    return;
+  }
+  const lm = res && res.faceLandmarks && res.faceLandmarks[0];
+  const vw = video.videoWidth, vh = video.videoHeight;
+  if (!lm || !vw) {
+    if (now - lastFace > 700 && now > chipHold) chip('lost', 'Cannot see your face. Face the camera in good light.', 0);
+    if (now - lastFace > 3000) { goal.x *= 0.96; goal.y *= 0.96; }
+    return;
+  }
+  const mid = (a, b) => ({ x: (lm[a].x + lm[b].x) / 2, y: (lm[a].y + lm[b].y) / 2, z: (lm[a].z + lm[b].z) / 2 });
+  const R = mid(33, 133), L = mid(362, 263);              // the two eye centres, from their corners
+  const eyesPx = Math.hypot((L.x - R.x) * vw, (L.y - R.y) * vh, (L.z - R.z) * vw);   // z keeps this honest when you turn your head
+  if (eyesPx < 4) return;
+  const cmPerPx = IPD_CM / eyesPx;                         // real size of one camera pixel at your face
+  const focalPx = Math.max(vw, vh) / 2 / Math.tan(FOV_LONG / 2);
+  const off = cameraOffset();
+  raw.x = -((L.x + R.x) / 2 - 0.5) * vw * cmPerPx + off.x; // the camera sees you mirrored, so flip left and right
+  raw.y = -((L.y + R.y) / 2 - 0.5) * vh * cmPerPx + off.y;
+  raw.z = focalPx * cmPerPx * S.distScale;
+  const t = now / 1000, mc = minCut();
+  goal.x = fx.step(raw.x + bias.x, t, mc); goal.y = fy.step(raw.y + bias.y, t, mc); goal.z = clamp(fz.step(raw.z, t, mc), 10, 400);
+  lastFace = now;
+  if (now - lastChipAt > 250 && now > chipHold) { lastChipAt = now; chip('tracking', 'Tracking. You are ' + Math.round(goal.z) + ' cm away.', 0); $('distRead').textContent = 'Reading: ' + Math.round(goal.z) + ' cm from the screen. Nudge until it matches a tape measure.'; }
+}
+
+/* ---------- preview without a camera: pointer, or a slow sway ---------- */
+let lastPointer = -1e9, dragging = false, zoom = 1;
+const ptr = { x: 0, y: 0 };
+function pointTo(e) {
+  const r = stage.getBoundingClientRect();
+  ptr.x = (((e.clientX - r.left) / r.width) * 2 - 1) * 0.5 * S.rest;
+  ptr.y = -(((e.clientY - r.top) / r.height) * 2 - 1) * 0.34 * S.rest;
+  lastPointer = performance.now();
+}
+function previewStep(now) {
+  goal.z = S.rest * zoom;
+  if (now - lastPointer < 4500 || dragging) { goal.x = ptr.x; goal.y = ptr.y; }
+  else if (reduceMotion) { goal.x = 0.2 * S.rest; goal.y = 0.1 * S.rest; }
+  else { const t = now / 1000; goal.x = Math.sin(t * 0.55) * 0.36 * S.rest; goal.y = (Math.sin(t * 0.41 + 1.3) * 0.14 + 0.07) * S.rest; }
+}
+stage.addEventListener('pointerdown', (e) => { wake(); if (S.mode !== 'preview') return; dragging = true; try { stage.setPointerCapture(e.pointerId); } catch (x) {} pointTo(e); });
+stage.addEventListener('pointermove', (e) => { wake(); if (S.mode === 'preview' && (dragging || e.pointerType === 'mouse')) pointTo(e); });
+['pointerup', 'pointercancel'].forEach((n) => stage.addEventListener(n, () => { dragging = false; }));
+stage.addEventListener('wheel', (e) => { if (S.mode !== 'preview') return; e.preventDefault(); zoom = clamp(zoom * Math.exp(e.deltaY * 0.0012), 0.55, 2); lastPointer = performance.now(); }, { passive: false });
+
+/* ---------- frame loop ---------- */
+let lastT = performance.now(), lastWake = performance.now();
+function frame(now) {
+  const dt = clamp((now - lastT) / 1000, 0, 0.1); lastT = now;
+  if (S.mode === 'tracking') trackStep(now); else previewStep(now);
+  if (forced) Object.assign(head, forced);
+  else { const k = 1 - Math.exp(-dt * (S.mode === 'tracking' ? 30 : 9)); head.x += (goal.x - head.x) * k; head.y += (goal.y - head.y) * k; head.z += (goal.z - head.z) * k; }
+  if (!reduceMotion) {
+    const t = now / 1000;
+    if (gem) gem.position.y = gem.userData.y + Math.sin(t * 1.1) * gem.userData.amp;
+    if (S.space === 'space') for (const m of floaters) m.position.y = m.userData.y + Math.sin(t * m.userData.f + m.userData.ph) * m.userData.amp;
+    if (model && model.mixer) model.mixer.update(dt);
+  }
+  if (S.mode === 'tracking' && panel.hidden && now - lastWake > 5000) document.body.classList.add('quiet');
+  applyCamera();
+  renderer.render(scene, camera);
+}
+function loop(now) { frame(now); if (!hook || !hook.paused) requestAnimationFrame(loop); }
+
+/* ---------- controls ---------- */
+let chipHold = 0;
+function chip(state, text, holdMs) { chipEl.dataset.state = state; chipText.textContent = text; chipHold = holdMs ? performance.now() + holdMs : chipHold; }
+function refreshChip() {
+  if (performance.now() < chipHold) return;
+  if (S.mode === 'preview') chip('preview', coarse ? 'Preview. Drag to look around.' : 'Preview. Move the mouse to look around.', 0);
+  else if (S.mode === 'tracking') chip('tracking', 'Tracking.', 0);
+}
+function wake() { lastWake = performance.now(); document.body.classList.remove('quiet'); }
+function syncUI() {
+  const tracking = S.mode === 'tracking';
+  $('recenter').disabled = !tracking; $('camView').disabled = !tracking;
+  $('camView').textContent = video.classList.contains('off') ? 'Show camera view' : 'Hide camera view';
+  $('winW').value = (dims.pxW * S.cmPerPx).toFixed(1); $('winWOut').textContent = (dims.pxW * S.cmPerPx).toFixed(1) + ' cm';
+  $('distK').value = Math.round(S.distScale * 100); $('distKOut').textContent = Math.round(S.distScale * 100) + '%';
+  $('smooth').value = S.smooth; $('smoothOut').textContent = S.smooth < 34 ? 'Snappy' : S.smooth < 67 ? 'Balanced' : 'Steady';
+  $('objName').textContent = model ? model.name : 'Still life';
+  $('modelRemove').hidden = !model; $('modelCtl').hidden = !model;
+  $('mSize').value = Math.round(M.size * 100); $('mSizeOut').textContent = Math.round(M.size * 100) + '%';
+  $('mTurn').value = M.turn; $('mTurnOut').textContent = Math.round(M.turn) + '°';
+  $('mDepth').value = Math.round(M.depth * 100);
+  $('mLift').value = Math.round(M.lift[S.space] * 100); $('mLiftOut').textContent = M.lift[S.space] < 0.005 ? (S.space === 'room' ? 'On the floor' : 'Bottom') : Math.round(M.lift[S.space] * 100) + '%';
+}
+const saveM = () => store.set('model', M);
+$('setBtn').addEventListener('click', () => { panel.hidden = !panel.hidden; $('setBtn').setAttribute('aria-expanded', String(!panel.hidden)); document.body.classList.toggle('panel-open', !panel.hidden); wake(); });
+document.addEventListener('keydown', (e) => { wake(); if (e.key === 'Escape' && !panel.hidden) $('setBtn').click(); });
+['pointerdown', 'pointermove'].forEach((n) => document.addEventListener(n, wake, { passive: true }));
+$('spaceRoom').addEventListener('click', () => { S.space = 'room'; store.set('space', 'room'); placeModel(); applySpace(); syncUI(); });
+$('spaceOpen').addEventListener('click', () => { S.space = 'space'; store.set('space', 'space'); placeModel(); applySpace(); syncUI(); });
+$('winW').addEventListener('input', (e) => { S.cmPerPx = clamp(parseFloat(e.target.value) / dims.pxW, 0.002, 0.5); store.set('cmPerPx', S.cmPerPx); $('winWOut').textContent = parseFloat(e.target.value).toFixed(1) + ' cm'; scheduleRebuild(90); });
+$('distK').addEventListener('input', (e) => { S.distScale = e.target.value / 100; store.set('distScale', S.distScale); $('distKOut').textContent = e.target.value + '%'; });
+$('smooth').addEventListener('input', (e) => { S.smooth = +e.target.value; store.set('smooth', S.smooth); syncUI(); });
+$('mSize').addEventListener('input', (e) => { M.size = e.target.value / 100; saveM(); placeModel(); syncUI(); });
+$('mTurn').addEventListener('input', (e) => { M.turn = +e.target.value; saveM(); placeModel(); syncUI(); });
+$('mDepth').addEventListener('input', (e) => { M.depth = e.target.value / 100; saveM(); placeModel(); });
+$('mLift').addEventListener('input', (e) => { M.lift[S.space] = e.target.value / 100; saveM(); placeModel(); syncUI(); });
+$('recenter').addEventListener('click', () => { bias.x = -raw.x; bias.y = -raw.y; });
+$('camView').addEventListener('click', () => { video.classList.toggle('off'); syncUI(); });
+if (!document.fullscreenEnabled) $('fsBtn').hidden = true;
+$('fsBtn').addEventListener('click', () => { try { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (p && p.catch) p.catch(() => {}); } catch (e) {} });
+camBtn.addEventListener('click', () => { if (S.mode === 'tracking') stopCamera(); else startCamera(); });
+
+const fileInput = $('modelFile');
+const pickModel = () => fileInput.click();
+async function takeFile(f) {
+  if (!f) return;
+  if (f.size > 200e6) return chip('error', 'That file is over 200 MB, which is too large for a browser. Try a lighter export.', 9000);
+  let buf; try { buf = await f.arrayBuffer(); } catch (e) { return chip('error', 'That file could not be opened.', 9000); }
+  loadModelBuffer(buf, f.name, true);
+}
+$('modelBtn').addEventListener('click', pickModel); $('modelBtn2').addEventListener('click', pickModel);
+fileInput.addEventListener('change', () => { takeFile(fileInput.files && fileInput.files[0]); fileInput.value = ''; });
+$('modelRemove').addEventListener('click', () => { clearModel(); idb.del('model'); applySpace(); syncUI(); });
+stage.addEventListener('dragover', (e) => { e.preventDefault(); stage.classList.add('drop'); });
+stage.addEventListener('dragleave', () => stage.classList.remove('drop'));
+stage.addEventListener('drop', (e) => { e.preventDefault(); stage.classList.remove('drop'); takeFile(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]); });
+
+/* ---------- start ---------- */
+if (cameraBlocked()) { camBtn.hidden = true; note.textContent = BLOCKED_TEXT; note.hidden = false; }
+rebuild(); refreshChip();
+if (window.ResizeObserver) new ResizeObserver(() => scheduleRebuild()).observe(stage); else window.addEventListener('resize', () => scheduleRebuild());
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => scheduleRebuild(0));
+new MutationObserver(() => scheduleRebuild(0)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+if (document.fonts && document.fonts.load) document.fonts.load('500 20px "IBM Plex Mono"').then((l) => { if (l && l.length) scheduleRebuild(0); }).catch(() => {});
+idb.get('model').then((m) => { if (m && m.buf && !model) loadModelBuffer(m.buf, m.name || 'Your model', false); });
+if (hook) hook.api = { S, M, dims, head, goal, raw, frame, startCamera, loadModelBuffer, force: (h) => { forced = h; }, info: () => ({ mode: S.mode, chip: chipEl.dataset.state, text: chipText.textContent, model: model && model.name, delegate }) };
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
