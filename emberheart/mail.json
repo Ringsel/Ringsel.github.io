@@ -4,10 +4,72 @@
       "id": "grand-launch",
       "title": "Grand Launch Gift",
       "text": "EmberHeart is open to everyone. Thank you for being here at the very start, Keeper. Here is something for the road ahead.",
-      "gifts": { "gold": 2000, "embers": 200, "tickets": 5, "energy": 10 }
+      "gifts": {
+        "gold": 2000,
+        "embers": 200,
+        "tickets": 5,
+        "energy": 10
+      }
     }
   ],
   "events": [
-    { "id": "sahur", "from": "2026-12-17" }
+    {
+      "id": "sahur",
+      "from": "2026-12-17"
+    }
+  ],
+  "letters2": [
+    {
+      "id": "thank-you-dec",
+      "title": "Thank You, Keeper",
+      "text": "We're a small studio, and every Keeper who plays EmberHeart means the world to us. Thank you for being here! Here's a Royal chest, embers and Wheel tickets for the road ahead. If you're enjoying the game, a rating on Google Play helps a small studio like ours more than you know.",
+      "gifts": {
+        "royal": 1,
+        "embers": 150,
+        "tickets": 5
+      },
+      "from": "2026-12-19",
+      "until": "2027-01-06"
+    },
+    {
+      "id": "thank-you-royal-2",
+      "title": "A Royal Chest for You (2 of 5)",
+      "text": "One of five Royal chests from all of us at Vairocana Studios. Thank you for playing EmberHeart!",
+      "gifts": {
+        "royal": 1
+      },
+      "from": "2026-12-19",
+      "until": "2027-01-06"
+    },
+    {
+      "id": "thank-you-royal-3",
+      "title": "A Royal Chest for You (3 of 5)",
+      "text": "One of five Royal chests from all of us at Vairocana Studios. Thank you for playing EmberHeart!",
+      "gifts": {
+        "royal": 1
+      },
+      "from": "2026-12-19",
+      "until": "2027-01-06"
+    },
+    {
+      "id": "thank-you-royal-4",
+      "title": "A Royal Chest for You (4 of 5)",
+      "text": "One of five Royal chests from all of us at Vairocana Studios. Thank you for playing EmberHeart!",
+      "gifts": {
+        "royal": 1
+      },
+      "from": "2026-12-19",
+      "until": "2027-01-06"
+    },
+    {
+      "id": "thank-you-royal-5",
+      "title": "A Royal Chest for You (5 of 5)",
+      "text": "One of five Royal chests from all of us at Vairocana Studios. Thank you for playing EmberHeart!",
+      "gifts": {
+        "royal": 1
+      },
+      "from": "2026-12-19",
+      "until": "2027-01-06"
+    }
   ]
 }
