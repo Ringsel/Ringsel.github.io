@@ -1,3 +1,15 @@
 {
-  "codes": []
+  "codes": [
+    {
+      "id": "c20261220-jfmt3z1u",
+      "hash": "520c1a000ca7b964b9e7d7330bf9f23594c1b76a87365d1ce862ae202e45897d",
+      "from": "2026-12-20",
+      "until": "2027-01-03",
+      "gifts": {
+        "energy": 20,
+        "embers": 300,
+        "captain": 3
+      }
+    }
+  ]
 }
