@@ -10,6 +10,17 @@
         "embers": 300,
         "captain": 3
       }
+    },
+    {
+      "id": "c20261223-fb3903ed",
+      "hash": "e03b2506de3c7b27d89aeb39af0a5be5cda0f76a2f7bcd44ec9de38ee35e7071",
+      "from": "2026-12-22",
+      "until": "2027-01-06",
+      "gifts": {
+        "energy": 10,
+        "embers": 150,
+        "royal": 1
+      }
     }
   ]
 }
