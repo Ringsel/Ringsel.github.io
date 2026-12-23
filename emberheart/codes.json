@@ -21,6 +21,17 @@
         "embers": 150,
         "royal": 1
       }
+    },
+    {
+      "id": "c20261223-deaa89d4",
+      "hash": "32628626379a1ea08186aed6327ffbcc945fc74ea779e4df1e351383f21c47e2",
+      "from": "2026-12-23",
+      "until": "2027-01-31",
+      "gifts": {
+        "energy": 10,
+        "embers": 150,
+        "royal": 1
+      }
     }
   ]
 }
