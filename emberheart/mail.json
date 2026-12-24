@@ -20,6 +20,17 @@
   ],
   "letters2": [
     {
+      "id": "update-070",
+      "title": "Update 0.70 is here!",
+      "text": "Endless Siege with a weekly leaderboard, 14 new monsters and a Wandering Merchant! Ride a boar, fire a cannon, grow huge. Learn three new moves. Fight in rain, storms and at night. Update on Google Play to play it all. Here's a Royal chest and gold, Keeper!",
+      "gifts": {
+        "royal": 1,
+        "gold": 2000
+      },
+      "from": "2026-12-24",
+      "until": "2027-01-07"
+    },
+    {
       "id": "new-look-dec",
       "title": "A New Look",
       "text": "EmberHeart has a new look! The menus are redrawn, every weapon and spell has new effects, and each union has its own move. Merging gear is easier, and a Daily Trial that stops can be picked up again. Update on Google Play to see it all. Thank you for playing, Keeper!",
