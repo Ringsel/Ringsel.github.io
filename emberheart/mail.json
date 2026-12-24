@@ -20,6 +20,18 @@
   ],
   "letters2": [
     {
+      "id": "christmas-2026",
+      "title": "Merry Christmas, Keeper!",
+      "text": "Thank you for playing EmberHeart! The newest version runs smoother, so please update it in Google Play. Here are some gifts from all of us at Vairocana Studios.",
+      "gifts": {
+        "royal": 1,
+        "embers": 100,
+        "tickets": 5
+      },
+      "from": "2026-12-25",
+      "until": "2027-01-07"
+    },
+    {
       "id": "update-070",
       "title": "Update 0.70 is here!",
       "text": "Endless Siege with a weekly leaderboard, 14 new monsters and a Wandering Merchant! Ride a boar, fire a cannon, grow huge. Learn three new moves. Fight in rain, storms and at night. Update on Google Play to play it all. Here's a Royal chest and gold, Keeper!",
