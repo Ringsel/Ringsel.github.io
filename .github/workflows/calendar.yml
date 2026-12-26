@@ -1,0 +1,45 @@
+# EmberHeart's calendar (the owner, 26 Dec 2026: "a system where we send mail on Holidays automatically instead of manually like we are doing now").
+#
+# Once a day, and whenever the approved calendar changes, tools/calendar.mjs brings the letters' file up to date: a holiday's letter goes in five weeks before
+# its day (the game itself opens it on the day), an old one goes out. It tests itself first and writes nothing the game would not take. When nothing changes,
+# nothing is published; once a week it notes in planned.json that it still runs.
+name: Calendar
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '41 0 * * *'
+  push:
+    branches: [main]
+    paths: ['emberheart/calendar.json', 'tools/calendar.mjs', '.github/workflows/calendar.yml']
+
+permissions:
+  contents: write # to keep mail.json and planned.json
+  pages: write # to ask for the site to be published afterwards
+
+concurrency:
+  group: calendar
+  cancel-in-progress: false
+
+jobs:
+  calendar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Test, then bring the letters up to date
+        run: |
+          node --test tools/calendar.test.mjs
+          node tools/calendar.mjs
+
+      # A push made with GitHub's own token does not publish the site by itself, so the run asks for it.
+      - name: Keep and publish what changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add emberheart/mail.json emberheart/planned.json
+          if git diff --cached --quiet; then echo "Nothing to publish."; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "EmberHeart's calendar"
+          git push -q
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" --jq .status
