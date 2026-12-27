@@ -20,6 +20,35 @@
   ],
   "letters2": [
     {
+      "id": "always-improving",
+      "title": "We Keep Making It Better",
+      "text": "We work on EmberHeart all the time: new things, repairs and better looks keep coming. Now you can tell us what you think! Tap Feedback, under the Wheel. We read every message. No button there yet? Update the game on Google Play. Here are a Royal chest and 100 Embers, Keeper!",
+      "own": {
+        "id": {
+          "title": "Kami Terus Memperbaiki EmberHeart",
+          "text": "Kami terus mengerjakan EmberHeart: hal baru, perbaikan, dan tampilan yang lebih bagus terus berdatangan. Sekarang kamu bisa memberi tahu kami pendapatmu! Ketuk Masukan, di bawah Roda. Kami membaca setiap pesan. Belum ada tombolnya? Perbarui gamenya di Google Play. Ini peti kerajaan dan 100 Ember, Keeper!"
+        },
+        "fil": {
+          "title": "Patuloy Naming Pinapaganda ang EmberHeart",
+          "text": "Tuloy-tuloy ang trabaho namin sa EmberHeart: laging may bago, may inaayos at may pinapaganda. Ngayon, masasabi mo na sa amin ang iniisip mo! I-tap ang Feedback, sa ilalim ng Wheel. Binabasa namin ang bawat mensahe. Wala pa ang button? I-update ang laro sa Google Play. Heto ang Royal chest at 100 Embers, Keeper!"
+        },
+        "pt": {
+          "title": "Sempre Melhorando o EmberHeart",
+          "text": "Trabalhamos no EmberHeart o tempo todo: novidades, correções e um visual melhor não param de chegar. Agora você pode nos dizer o que acha! Toque em Opinião, embaixo da Roleta. Lemos cada mensagem. O botão ainda não apareceu? Atualize o jogo no Google Play. Aqui vão um baú real e 100 brasas, Keeper!"
+        },
+        "es": {
+          "title": "Siempre Mejorando EmberHeart",
+          "text": "Trabajamos en EmberHeart todo el tiempo: no paran de llegar novedades, arreglos y un aspecto mejor. ¡Ahora puedes decirnos qué opinas! Toca Opinión, debajo de la Ruleta. Leemos cada mensaje. ¿Aún no ves el botón? Actualiza el juego en Google Play. ¡Aquí tienes un cofre real y 100 brasas, Keeper!"
+        }
+      },
+      "gifts": {
+        "royal": 1,
+        "embers": 100
+      },
+      "from": "2026-12-27",
+      "until": "2027-01-10"
+    },
+    {
       "id": "big-moments",
       "title": "Shoot a Monster at the Moon!",
       "text": "Fly a gunship, shoot a monster at the moon, drive a harvester and ride a bomb, right in your battles from stage 2 on. Once a battle a card lies face down: 5 in 100 hide a third union. Here are 200 Embers for your first Treasure chest. Update on Google Play, Keeper!",
