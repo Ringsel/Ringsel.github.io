@@ -20,6 +20,17 @@
   ],
   "letters2": [
     {
+      "id": "big-moments",
+      "title": "Shoot a Monster at the Moon!",
+      "text": "Fly a gunship, shoot a monster at the moon, drive a harvester and ride a bomb, right in your battles from stage 2 on. Once a battle a card lies face down: 5 in 100 hide a third union. Here are 200 Embers for your first Treasure chest. Update on Google Play, Keeper!",
+      "gif": "big-moments.webp",
+      "gifts": {
+        "embers": 200
+      },
+      "from": "2026-12-27",
+      "until": "2027-01-10"
+    },
+    {
       "id": "third-unions",
       "title": "Third Unions Are Here!",
       "text": "Unite two skills, bring a third to its top rank, and pick one of 24 wild weapons: a nuke, a UFO, even a monster truck. All your skills stay. The update is rolling out on Google Play today, Keeper!",
