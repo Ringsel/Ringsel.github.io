@@ -20,6 +20,32 @@
   ],
   "letters2": [
     {
+      "id": "update-076",
+      "title": "Harder Hits, Less Text",
+      "text": "Update 0.76 is out! Every hit flashes white and knocks enemies back. Stand still and stones rise around you: you strike faster and farther. The big boxes are gone from the battle. And replays have a time bar: go to any scene! Update EmberHeart on Google Play, Keeper!",
+      "own": {
+        "id": {
+          "title": "Pukulan Lebih Keras",
+          "text": "Pembaruan 0.76 sudah hadir! Setiap pukulan berkilat putih dan mendorong musuh mundur. Berdiri diam dan batu muncul di sekitarmu: seranganmu lebih cepat dan lebih jauh. Kotak besar hilang dari pertempuran. Dan tayangan ulang punya bilah waktu: pilih adegan mana pun! Perbarui EmberHeart di Google Play, Keeper!"
+        },
+        "fil": {
+          "title": "Mas Malalakas na Tama",
+          "text": "Narito na ang update 0.76! Kumikislap nang puti ang bawat tama at napapaatras ang mga kalaban. Tumayo ka lang at may mga batong aangat sa paligid mo: mas mabilis at mas malayo ang tama mo. Wala na ang malalaking kahon sa laban. At may time bar na ang mga replay! I-update ang EmberHeart sa Google Play, Keeper!"
+        },
+        "pt": {
+          "title": "Golpes Mais Fortes",
+          "text": "A atualização 0.76 chegou! Cada golpe brilha em branco e empurra os inimigos. Fique parado e pedras surgem ao seu redor: você ataca mais rápido e mais longe. As caixas grandes sumiram da batalha. E os replays têm uma barra de tempo: vá a qualquer cena! Atualize o EmberHeart no Google Play, Keeper!"
+        },
+        "es": {
+          "title": "Golpes Más Fuertes",
+          "text": "¡Ya está aquí la actualización 0.76! Cada golpe brilla en blanco y empuja a los enemigos. Quédate quieto y surgen piedras a tu alrededor: atacas más rápido y más lejos. Los cuadros grandes ya no tapan la batalla. Y las repeticiones tienen una barra de tiempo. ¡Actualiza EmberHeart en Google Play, Keeper!"
+        }
+      },
+      "gif": "update-076.webp",
+      "from": "2026-12-30",
+      "until": "2027-01-12"
+    },
+    {
       "id": "surprises-1",
       "title": "Leave the Screamer Alone!",
       "text": "Surprises can now turn up in the middle of a battle: gold under an anvil, a painted tunnel, bushes that creep closer. And the Screamer: leave it alone, or meet the horde! Update EmberHeart on Google Play. Here are 100 Embers and the first of 3 Royal chests, Keeper!",
