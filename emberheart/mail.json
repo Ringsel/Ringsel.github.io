@@ -20,6 +20,92 @@
   ],
   "letters2": [
     {
+      "id": "surprises-1",
+      "title": "Leave the Screamer Alone!",
+      "text": "Surprises can now turn up in the middle of a battle: gold under an anvil, a painted tunnel, bushes that creep closer. And the Screamer: leave it alone, or meet the horde! Update EmberHeart on Google Play. Here are 100 Embers and the first of 3 Royal chests, Keeper!",
+      "own": {
+        "id": {
+          "title": "Jangan Ganggu Screamer!",
+          "text": "Sekarang kejutan bisa muncul di tengah pertempuran: emas di bawah landasan besi, terowongan lukisan, semak yang merayap mendekat. Dan Screamer: biarkan saja, atau hadapi gerombolannya! Perbarui EmberHeart di Google Play. Ini 100 Ember dan yang pertama dari 3 peti kerajaan, Keeper!"
+        },
+        "fil": {
+          "title": "Huwag Galawin ang Screamer!",
+          "text": "May mga sorpresa nang puwedeng sumulpot sa gitna ng laban: ginto sa ilalim ng palihan, ipinintang tunnel, mga halamang gumagapang palapit. At ang Screamer: pabayaan mo ito, o harapin ang sangkawan! I-update ang EmberHeart sa Google Play. Heto ang 100 Embers at ang una sa 3 Royal chest, Keeper!"
+        },
+        "pt": {
+          "title": "Deixe o Screamer em Paz!",
+          "text": "Agora surpresas podem aparecer no meio da batalha: ouro debaixo de uma bigorna, um túnel pintado, arbustos que se aproximam. E o Screamer: deixe-o em paz ou encare a horda! Atualize o EmberHeart no Google Play. Aqui vão 100 brasas e o primeiro de 3 baús reais, Keeper!"
+        },
+        "es": {
+          "title": "¡No Molestes al Screamer!",
+          "text": "Ahora pueden aparecer sorpresas en plena batalla: oro bajo un yunque, un túnel pintado, arbustos que se acercan. Y el Screamer: ¡déjalo en paz o enfréntate a la horda! Actualiza EmberHeart en Google Play. ¡Aquí tienes 100 brasas y el primero de 3 cofres reales, Keeper!"
+        }
+      },
+      "gif": "screamer.webp",
+      "gifts": {
+        "royal": 1,
+        "embers": 100
+      },
+      "from": "2026-12-29",
+      "until": "2027-01-12"
+    },
+    {
+      "id": "surprises-2",
+      "title": "A Royal Chest for You (2 of 3)",
+      "text": "One of three Royal chests from all of us at Vairocana Studios. Enjoy the surprises, Keeper!",
+      "own": {
+        "id": {
+          "title": "Peti Kerajaan Untukmu (2 dari 3)",
+          "text": "Satu dari tiga peti kerajaan dari kami semua di Vairocana Studios. Selamat menikmati kejutannya, Keeper!"
+        },
+        "fil": {
+          "title": "Royal Chest Para sa Iyo (2 sa 3)",
+          "text": "Isa sa tatlong Royal chest mula sa aming lahat sa Vairocana Studios. Enjoy sa mga sorpresa, Keeper!"
+        },
+        "pt": {
+          "title": "Um Baú Real para Você (2 de 3)",
+          "text": "Um de três baús reais de todos nós da Vairocana Studios. Aproveite as surpresas, Keeper!"
+        },
+        "es": {
+          "title": "Un Cofre Real para Ti (2 de 3)",
+          "text": "Uno de tres cofres reales de todos nosotros en Vairocana Studios. ¡Disfruta de las sorpresas, Keeper!"
+        }
+      },
+      "gifts": {
+        "royal": 1
+      },
+      "from": "2026-12-29",
+      "until": "2027-01-12"
+    },
+    {
+      "id": "surprises-3",
+      "title": "A Royal Chest for You (3 of 3)",
+      "text": "One of three Royal chests from all of us at Vairocana Studios. Enjoy the surprises, Keeper!",
+      "own": {
+        "id": {
+          "title": "Peti Kerajaan Untukmu (3 dari 3)",
+          "text": "Satu dari tiga peti kerajaan dari kami semua di Vairocana Studios. Selamat menikmati kejutannya, Keeper!"
+        },
+        "fil": {
+          "title": "Royal Chest Para sa Iyo (3 sa 3)",
+          "text": "Isa sa tatlong Royal chest mula sa aming lahat sa Vairocana Studios. Enjoy sa mga sorpresa, Keeper!"
+        },
+        "pt": {
+          "title": "Um Baú Real para Você (3 de 3)",
+          "text": "Um de três baús reais de todos nós da Vairocana Studios. Aproveite as surpresas, Keeper!"
+        },
+        "es": {
+          "title": "Un Cofre Real para Ti (3 de 3)",
+          "text": "Uno de tres cofres reales de todos nosotros en Vairocana Studios. ¡Disfruta de las sorpresas, Keeper!"
+        }
+      },
+      "gifts": {
+        "royal": 1
+      },
+      "from": "2026-12-29",
+      "until": "2027-01-12"
+    },
+    {
       "id": "always-improving",
       "title": "We Keep Making It Better",
       "text": "We work on EmberHeart all the time: new things, repairs and better looks keep coming. Now you can tell us what you think! Tap Feedback, under the Wheel. We read every message. No button there yet? Update the game on Google Play. Here are a Royal chest and 100 Embers, Keeper!",
