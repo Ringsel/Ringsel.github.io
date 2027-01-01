@@ -20,6 +20,32 @@
   ],
   "letters2": [
     {
+      "id": "update-081",
+      "title": "The Hall of Heroes is open!",
+      "text": "The first 100 Keepers to win all 100 stages get a statue in the castle: bronze, gold for all on Hard, diamond for all on Nightmare. Who will be number 1? Update EmberHeart on Google Play, then tap Heroes on the road and walk in.",
+      "own": {
+        "id": {
+          "title": "Aula Pahlawan telah dibuka!",
+          "text": "100 Keeper pertama yang memenangkan semua 100 tahap mendapat patung di kastel: perunggu, emas untuk semua di Sulit, berlian untuk semua di Mimpi Buruk. Siapa yang akan jadi nomor 1? Perbarui EmberHeart di Google Play, lalu ketuk Pahlawan di jalan dan masuklah."
+        },
+        "fil": {
+          "title": "Bukas na ang Bulwagan ng mga Bayani!",
+          "text": "Ang unang 100 Keeper na mananalo sa lahat ng 100 stage ay may estatwa sa kastilyo: tanso, ginto kung lahat sa Hard, diyamante kung lahat sa Nightmare. Sino ang magiging numero 1? I-update ang EmberHeart sa Google Play, pindutin ang Mga Bayani sa daan at pumasok."
+        },
+        "pt": {
+          "title": "O Salão dos Heróis abriu!",
+          "text": "Os primeiros 100 Keepers que vencerem as 100 fases ganham uma estátua no castelo: bronze, ouro para todas no Difícil, diamante para todas no Pesadelo. Quem será o número 1? Atualize o EmberHeart no Google Play, toque em Heróis na estrada e entre."
+        },
+        "es": {
+          "title": "¡Abre el Salón de los Héroes!",
+          "text": "Los primeros 100 Keepers que ganen las 100 fases tendrán una estatua en el castillo: bronce, oro por todas en Difícil, diamante por todas en Pesadilla. ¿Quién será el número 1? Actualiza EmberHeart en Google Play, toca Héroes en el camino y entra."
+        }
+      },
+      "gif": "update-081.webp",
+      "from": "2027-01-01",
+      "until": "2027-01-15"
+    },
+    {
       "id": "update-077-1",
       "title": "Happy New Year! 2X Siege Prizes",
       "text": "Happy New Year, Keeper! 5 Royal chests and 200 Embers wait in your Mail. Endless Siege now pays at least double, with gold too, and the new Prize Staircase pays everyone at waves 10, 20, 30, 40 and 50, every week. Update EmberHeart on Google Play and climb!",
