@@ -20,6 +20,148 @@
   ],
   "letters2": [
     {
+      "id": "update-077-1",
+      "title": "Happy New Year! 2X Siege Prizes",
+      "text": "Happy New Year, Keeper! 5 Royal chests and 200 Embers wait in your Mail. Endless Siege now pays at least double, with gold too, and the new Prize Staircase pays everyone at waves 10, 20, 30, 40 and 50, every week. Update EmberHeart on Google Play and climb!",
+      "own": {
+        "id": {
+          "title": "Selamat Tahun Baru! Hadiah Siege 2X",
+          "text": "Selamat Tahun Baru, Keeper! 5 peti Royal dan 200 Ember menunggu di Mail-mu. Endless Siege kini membayar setidaknya dua kali lipat, plus emas, dan Tangga Hadiah yang baru memberi semua orang hadiah di gelombang 10, 20, 30, 40, dan 50, setiap minggu. Perbarui EmberHeart di Google Play dan naiklah!"
+        },
+        "fil": {
+          "title": "Manigong Bagong Taon! 2X na Premyo",
+          "text": "Manigong Bagong Taon, Keeper! 5 Royal chest at 200 Ember ang naghihintay sa Mail mo. Doble o higit pa ang premyo ng Endless Siege, may ginto na rin, at ang bagong Hagdan ng Premyo ay may bigay sa lahat sa wave 10, 20, 30, 40 at 50, linggo-linggo. I-update ang EmberHeart sa Google Play at umakyat!"
+        },
+        "pt": {
+          "title": "Feliz Ano Novo! Prêmios 2X no Cerco",
+          "text": "Feliz Ano Novo, Keeper! 5 baús Royal e 200 Embers esperam no seu Mail. O Endless Siege agora paga pelo menos o dobro, e com ouro, e a nova Escada de Prêmios premia todos nas ondas 10, 20, 30, 40 e 50, toda semana. Atualize o EmberHeart no Google Play e suba!"
+        },
+        "es": {
+          "title": "¡Feliz Año Nuevo! Premios 2X",
+          "text": "¡Feliz Año Nuevo, Keeper! 5 cofres Royal y 200 Embers te esperan en tu Mail. Endless Siege ahora paga al menos el doble, y también oro, y la nueva Escalera de Premios premia a todos en las oleadas 10, 20, 30, 40 y 50, cada semana. ¡Actualiza EmberHeart en Google Play y sube!"
+        }
+      },
+      "gif": "update-077.webp",
+      "gifts": {
+        "royal": 1,
+        "embers": 200
+      },
+      "from": "2027-01-01",
+      "until": "2027-01-12"
+    },
+    {
+      "id": "update-077-2",
+      "title": "New Year Royal Chest (2 of 5)",
+      "text": "One of five Royal chests from all of us at Vairocana Studios. Happy 2027, Keeper!",
+      "own": {
+        "id": {
+          "title": "Peti Royal Tahun Baru (2 dari 5)",
+          "text": "Satu dari lima peti Royal dari kami semua di Vairocana Studios. Selamat 2027, Keeper!"
+        },
+        "fil": {
+          "title": "Royal Chest sa Bagong Taon (2 ng 5)",
+          "text": "Isa sa limang Royal chest mula sa aming lahat sa Vairocana Studios. Masayang 2027, Keeper!"
+        },
+        "pt": {
+          "title": "Baú Royal de Ano Novo (2 de 5)",
+          "text": "Um de cinco baús Royal de todos nós da Vairocana Studios. Feliz 2027, Keeper!"
+        },
+        "es": {
+          "title": "Cofre Royal de Año Nuevo (2 de 5)",
+          "text": "Uno de cinco cofres Royal de todos nosotros en Vairocana Studios. ¡Feliz 2027, Keeper!"
+        }
+      },
+      "gifts": {
+        "royal": 1
+      },
+      "from": "2027-01-01",
+      "until": "2027-01-12"
+    },
+    {
+      "id": "update-077-3",
+      "title": "New Year Royal Chest (3 of 5)",
+      "text": "One of five Royal chests from all of us at Vairocana Studios. Happy 2027, Keeper!",
+      "own": {
+        "id": {
+          "title": "Peti Royal Tahun Baru (3 dari 5)",
+          "text": "Satu dari lima peti Royal dari kami semua di Vairocana Studios. Selamat 2027, Keeper!"
+        },
+        "fil": {
+          "title": "Royal Chest sa Bagong Taon (3 ng 5)",
+          "text": "Isa sa limang Royal chest mula sa aming lahat sa Vairocana Studios. Masayang 2027, Keeper!"
+        },
+        "pt": {
+          "title": "Baú Royal de Ano Novo (3 de 5)",
+          "text": "Um de cinco baús Royal de todos nós da Vairocana Studios. Feliz 2027, Keeper!"
+        },
+        "es": {
+          "title": "Cofre Royal de Año Nuevo (3 de 5)",
+          "text": "Uno de cinco cofres Royal de todos nosotros en Vairocana Studios. ¡Feliz 2027, Keeper!"
+        }
+      },
+      "gifts": {
+        "royal": 1
+      },
+      "from": "2027-01-01",
+      "until": "2027-01-12"
+    },
+    {
+      "id": "update-077-4",
+      "title": "New Year Royal Chest (4 of 5)",
+      "text": "One of five Royal chests from all of us at Vairocana Studios. Happy 2027, Keeper!",
+      "own": {
+        "id": {
+          "title": "Peti Royal Tahun Baru (4 dari 5)",
+          "text": "Satu dari lima peti Royal dari kami semua di Vairocana Studios. Selamat 2027, Keeper!"
+        },
+        "fil": {
+          "title": "Royal Chest sa Bagong Taon (4 ng 5)",
+          "text": "Isa sa limang Royal chest mula sa aming lahat sa Vairocana Studios. Masayang 2027, Keeper!"
+        },
+        "pt": {
+          "title": "Baú Royal de Ano Novo (4 de 5)",
+          "text": "Um de cinco baús Royal de todos nós da Vairocana Studios. Feliz 2027, Keeper!"
+        },
+        "es": {
+          "title": "Cofre Royal de Año Nuevo (4 de 5)",
+          "text": "Uno de cinco cofres Royal de todos nosotros en Vairocana Studios. ¡Feliz 2027, Keeper!"
+        }
+      },
+      "gifts": {
+        "royal": 1
+      },
+      "from": "2027-01-01",
+      "until": "2027-01-12"
+    },
+    {
+      "id": "update-077-5",
+      "title": "New Year Royal Chest (5 of 5)",
+      "text": "One of five Royal chests from all of us at Vairocana Studios. Happy 2027, Keeper!",
+      "own": {
+        "id": {
+          "title": "Peti Royal Tahun Baru (5 dari 5)",
+          "text": "Satu dari lima peti Royal dari kami semua di Vairocana Studios. Selamat 2027, Keeper!"
+        },
+        "fil": {
+          "title": "Royal Chest sa Bagong Taon (5 ng 5)",
+          "text": "Isa sa limang Royal chest mula sa aming lahat sa Vairocana Studios. Masayang 2027, Keeper!"
+        },
+        "pt": {
+          "title": "Baú Royal de Ano Novo (5 de 5)",
+          "text": "Um de cinco baús Royal de todos nós da Vairocana Studios. Feliz 2027, Keeper!"
+        },
+        "es": {
+          "title": "Cofre Royal de Año Nuevo (5 de 5)",
+          "text": "Uno de cinco cofres Royal de todos nosotros en Vairocana Studios. ¡Feliz 2027, Keeper!"
+        }
+      },
+      "gifts": {
+        "royal": 1
+      },
+      "from": "2027-01-01",
+      "until": "2027-01-12"
+    },
+    {
       "id": "update-076",
       "title": "Harder Hits, Less Text",
       "text": "Update 0.76 is out! Every hit flashes white and knocks enemies back. Stand still and stones rise around you: you strike faster and farther. The big boxes are gone from the battle. And replays have a time bar: go to any scene! Update EmberHeart on Google Play, Keeper!",
